@@ -200,3 +200,19 @@ def test_api_key_cannot_be_passed_positionally():
         LiteLLMModelArgs(
             "openai/gpt-4o-mini", None, None, None, 0.1, False, False, None, "DUMMY-key"
         )
+
+
+def test_missing_or_legacy_api_key_fails_closed(monkeypatch):
+    monkeypatch.delenv("AGENTLAB_TEST_LITELLM_KEY", raising=False)
+    model_args = LiteLLMModelArgs(
+        model_name="openai/gpt-4o-mini",
+        base_url="http://proxy.invalid",
+        api_key_env="AGENTLAB_TEST_LITELLM_KEY",
+    )
+    with pytest.raises(ValueError):
+        model_args.make_model()
+
+    legacy_args = LiteLLMModelArgs(model_name="openai/gpt-4o-mini", base_url="http://proxy.invalid")
+    legacy_args.__dict__["api_key"] = "DUMMY-legacy-key"
+    with pytest.raises(ValueError):
+        legacy_args.make_model()

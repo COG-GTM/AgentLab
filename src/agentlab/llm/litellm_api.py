@@ -274,10 +274,21 @@ class LiteLLMModelArgs(BaseModelArgs):
     use_only_first_toolcall: bool = field(default=False, kw_only=True)
 
     def make_model(self):
+        api_key = None
+        if self.api_key_env:
+            api_key = os.getenv(self.api_key_env)
+            if not api_key:
+                raise ValueError(f"Environment variable {self.api_key_env!r} is not set or empty.")
+        elif getattr(self, "api_key", None):
+            # Args unpickled from a study saved before api_key was replaced by api_key_env.
+            raise ValueError(
+                "LiteLLMModelArgs.api_key is no longer supported; set api_key_env to the name "
+                "of an environment variable holding the key."
+            )
         return LiteLLMModel(
             model_name=self.model_name,
             base_url=self.base_url,
-            api_key=os.getenv(self.api_key_env) if self.api_key_env else None,
+            api_key=api_key,
             max_tokens=self.max_new_tokens,
             temperature=self.temperature,
             use_only_first_toolcall=self.use_only_first_toolcall,
