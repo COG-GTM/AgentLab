@@ -193,3 +193,10 @@ def test_api_key_not_persisted_in_exp_results(tmp_path, monkeypatch):
     csv_path = tmp_path / "result_df.csv"
     pd.DataFrame([record]).to_csv(csv_path)
     assert dummy_key not in csv_path.read_text()
+
+
+def test_api_key_cannot_be_passed_positionally():
+    with pytest.raises(TypeError):
+        LiteLLMModelArgs(
+            "openai/gpt-4o-mini", None, None, None, 0.1, False, False, None, "DUMMY-key"
+        )

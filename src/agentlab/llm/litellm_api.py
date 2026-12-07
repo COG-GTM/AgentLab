@@ -1,7 +1,7 @@
 import json
 import logging
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import partial
 from typing import Any, Dict, List, Optional, Type
 
@@ -270,8 +270,8 @@ class LiteLLMModelArgs(BaseModelArgs):
 
     api = "openai"  # tool description format used by actionset.to_tool_description() in bgym
     base_url: Optional[str] = None
-    api_key_env: Optional[str] = None
-    use_only_first_toolcall: bool = False
+    api_key_env: Optional[str] = field(default=None, kw_only=True)
+    use_only_first_toolcall: bool = field(default=False, kw_only=True)
 
     def make_model(self):
         return LiteLLMModel(
