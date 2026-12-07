@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 from dataclasses import dataclass
 from functools import partial
 from typing import Any, Dict, List, Optional, Type
@@ -261,18 +262,22 @@ class LiteLLMAPIMessageBuilder(OpenAIChatCompletionAPIMessageBuilder):
 
 @dataclass
 class LiteLLMModelArgs(BaseModelArgs):
-    """Serializable arguments for LiteLMMModel."""
+    """Serializable arguments for LiteLMMModel.
+
+    The API key itself is never stored on this object (it is pickled and flattened into
+    result files). Set `api_key_env` to the name of an environment variable holding the key.
+    """
 
     api = "openai"  # tool description format used by actionset.to_tool_description() in bgym
     base_url: Optional[str] = None
-    api_key: Optional[str] = None
+    api_key_env: Optional[str] = None
     use_only_first_toolcall: bool = False
 
     def make_model(self):
         return LiteLLMModel(
             model_name=self.model_name,
             base_url=self.base_url,
-            api_key=self.api_key,
+            api_key=os.getenv(self.api_key_env) if self.api_key_env else None,
             max_tokens=self.max_new_tokens,
             temperature=self.temperature,
             use_only_first_toolcall=self.use_only_first_toolcall,
