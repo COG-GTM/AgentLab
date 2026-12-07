@@ -165,3 +165,54 @@ if __name__ == "__main__":
     test_multi_action_tool_calls()
     test_force_tool_call()
     test_single_tool_call()
+
+
+def test_api_key_not_persisted_in_exp_results(tmp_path, monkeypatch):
+    import pandas as pd
+
+    from agentlab.agents.generic_agent.generic_agent import GenericAgentArgs
+    from agentlab.experiments.loop import EnvArgs, ExpArgs, ExpResult
+
+    dummy_key = "DUMMY-litellm-key-should-not-persist"
+    monkeypatch.setenv("AGENTLAB_TEST_LITELLM_KEY", dummy_key)
+    model_args = LiteLLMModelArgs(
+        model_name="openai/gpt-4o-mini", api_key_env="AGENTLAB_TEST_LITELLM_KEY"
+    )
+    assert model_args.make_model().client.keywords["api_key"] == dummy_key
+
+    exp = ExpArgs(
+        agent_args=GenericAgentArgs(chat_model_args=model_args),
+        env_args=EnvArgs(task_name="openended", task_seed=1, max_steps=1),
+    )
+    exp.prepare(tmp_path)
+    assert dummy_key.encode() not in (exp.exp_dir / "exp_args.pkl").read_bytes()
+
+    record = ExpResult(exp.exp_dir).get_exp_record()
+    assert record["agent_args.chat_model_args.api_key_env"] == "AGENTLAB_TEST_LITELLM_KEY"
+    assert dummy_key not in str(record)
+    csv_path = tmp_path / "result_df.csv"
+    pd.DataFrame([record]).to_csv(csv_path)
+    assert dummy_key not in csv_path.read_text()
+
+
+def test_api_key_cannot_be_passed_positionally():
+    with pytest.raises(TypeError):
+        LiteLLMModelArgs(
+            "openai/gpt-4o-mini", None, None, None, 0.1, False, False, None, "DUMMY-key"
+        )
+
+
+def test_missing_or_legacy_api_key_fails_closed(monkeypatch):
+    monkeypatch.delenv("AGENTLAB_TEST_LITELLM_KEY", raising=False)
+    model_args = LiteLLMModelArgs(
+        model_name="openai/gpt-4o-mini",
+        base_url="http://proxy.invalid",
+        api_key_env="AGENTLAB_TEST_LITELLM_KEY",
+    )
+    with pytest.raises(ValueError):
+        model_args.make_model()
+
+    legacy_args = LiteLLMModelArgs(model_name="openai/gpt-4o-mini", base_url="http://proxy.invalid")
+    legacy_args.__dict__["api_key"] = "DUMMY-legacy-key"
+    with pytest.raises(ValueError):
+        legacy_args.make_model()
