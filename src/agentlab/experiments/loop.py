@@ -538,6 +538,9 @@ class ExpArgs:
         # setup openai logger (don't go below INFO verbosity)
         openai_logger = logging.getLogger("openai._base_client")
         openai_logger.setLevel(max(logging.INFO, self.logging_level))
+        # LiteLLM's DEBUG logs echo the call kwargs, including api_key
+        litellm_logger = logging.getLogger("LiteLLM")
+        litellm_logger.setLevel(max(logging.INFO, self.logging_level))
 
         self.logging_file_handler = file_handler
 
