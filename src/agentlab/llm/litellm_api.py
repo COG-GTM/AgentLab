@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 from dataclasses import dataclass, field
 from functools import partial
 from typing import Any, Dict, List, Optional, Type
@@ -274,9 +275,20 @@ class LiteLLMModelArgs(BaseModelArgs):
     api_key_env: Optional[str] = field(default=None, kw_only=True)
     use_only_first_toolcall: bool = field(default=False, kw_only=True)
 
+    def __post_init__(self):
+        # reject values that are not env var names (e.g. a raw key) before they can be serialized
+        if self.api_key_env is not None and not re.fullmatch(
+            r"[A-Za-z_][A-Za-z0-9_]*", self.api_key_env
+        ):
+            raise ValueError("api_key_env must be the name of an environment variable.")
+
     def make_model(self):
+        if "api_key" in self.__dict__:
+            # args unpickled from before api_key_env existed: fail instead of silently sending
+            # LiteLLM's default provider key to the saved base_url
+            raise ValueError("Legacy `api_key` is no longer supported; set `api_key_env` instead.")
         api_key = None
-        if self.api_key_env:
+        if self.api_key_env is not None:
             api_key = os.getenv(self.api_key_env)
             if not api_key:
                 raise ValueError(f"Environment variable {self.api_key_env!r} is not set or empty.")

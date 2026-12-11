@@ -199,6 +199,16 @@ def test_api_key_cannot_leak_through_legacy_arguments(monkeypatch):
     with pytest.raises(ValueError):
         args.make_model()
 
+    for bad_env_name in ("", "sk-dummy-raw-key"):
+        with pytest.raises(ValueError):
+            LiteLLMModelArgs(model_name="openai/gpt-4.1-nano", api_key_env=bad_env_name)
+
+    # args unpickled from an older study still carry `api_key` in their state
+    legacy_args = LiteLLMModelArgs(model_name="openai/gpt-4.1-nano", base_url="http://gw/v1")
+    legacy_args.__dict__["api_key"] = "sk-dummy"
+    with pytest.raises(ValueError):
+        legacy_args.make_model()
+
 
 def test_api_key_not_written_to_experiment_log(monkeypatch, tmp_path):
     import logging
