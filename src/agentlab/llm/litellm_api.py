@@ -283,7 +283,7 @@ class LiteLLMModelArgs(BaseModelArgs):
             raise ValueError("api_key_env must be the name of an environment variable.")
 
     def make_model(self):
-        if "api_key" in self.__dict__:
+        if self.__dict__.get("api_key") is not None:
             # args unpickled from before api_key_env existed: fail instead of silently sending
             # LiteLLM's default provider key to the saved base_url
             raise ValueError("Legacy `api_key` is no longer supported; set `api_key_env` instead.")

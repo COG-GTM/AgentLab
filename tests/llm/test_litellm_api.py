@@ -208,6 +208,8 @@ def test_api_key_cannot_leak_through_legacy_arguments(monkeypatch):
     legacy_args.__dict__["api_key"] = "sk-dummy"
     with pytest.raises(ValueError):
         legacy_args.make_model()
+    legacy_args.__dict__["api_key"] = None
+    legacy_args.make_model()
 
 
 def test_api_key_not_written_to_experiment_log(monkeypatch, tmp_path):
