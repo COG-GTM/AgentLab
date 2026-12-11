@@ -1,6 +1,8 @@
 import json
 import logging
-from dataclasses import dataclass
+import os
+import re
+from dataclasses import dataclass, field
 from functools import partial
 from typing import Any, Dict, List, Optional, Type
 
@@ -261,18 +263,39 @@ class LiteLLMAPIMessageBuilder(OpenAIChatCompletionAPIMessageBuilder):
 
 @dataclass
 class LiteLLMModelArgs(BaseModelArgs):
-    """Serializable arguments for LiteLMMModel."""
+    """Serializable arguments for LiteLMMModel.
+
+    These args are pickled and flattened into result files, so they must never hold the API key
+    itself: `api_key_env` is the name of the environment variable holding it.
+    """
 
     api = "openai"  # tool description format used by actionset.to_tool_description() in bgym
     base_url: Optional[str] = None
-    api_key: Optional[str] = None
-    use_only_first_toolcall: bool = False
+    # keyword-only so a legacy positional `api_key` value cannot land in a serialized field
+    api_key_env: Optional[str] = field(default=None, kw_only=True)
+    use_only_first_toolcall: bool = field(default=False, kw_only=True)
+
+    def __post_init__(self):
+        # reject values that are not env var names (e.g. a raw key) before they can be serialized
+        if self.api_key_env is not None and not re.fullmatch(
+            r"[A-Za-z_][A-Za-z0-9_]*", self.api_key_env
+        ):
+            raise ValueError("api_key_env must be the name of an environment variable.")
 
     def make_model(self):
+        if self.__dict__.get("api_key") is not None:
+            # args unpickled from before api_key_env existed: fail instead of silently sending
+            # LiteLLM's default provider key to the saved base_url
+            raise ValueError("Legacy `api_key` is no longer supported; set `api_key_env` instead.")
+        api_key = None
+        if self.api_key_env is not None:
+            api_key = os.getenv(self.api_key_env)
+            if not api_key:
+                raise ValueError(f"Environment variable {self.api_key_env!r} is not set or empty.")
         return LiteLLMModel(
             model_name=self.model_name,
             base_url=self.base_url,
-            api_key=self.api_key,
+            api_key=api_key,
             max_tokens=self.max_new_tokens,
             temperature=self.temperature,
             use_only_first_toolcall=self.use_only_first_toolcall,

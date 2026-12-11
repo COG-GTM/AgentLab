@@ -165,3 +165,77 @@ if __name__ == "__main__":
     test_multi_action_tool_calls()
     test_force_tool_call()
     test_single_tool_call()
+
+
+def test_api_key_not_serialized_into_results(monkeypatch):
+    import pickle
+    from dataclasses import asdict
+
+    from agentlab.experiments.loop import _flatten_dict
+
+    dummy_key = "sk-dummy-agentlab-regression-key"
+    monkeypatch.setenv("AGENTLAB_TEST_LITELLM_KEY", dummy_key)
+    args = LiteLLMModelArgs(
+        model_name="openai/gpt-4.1-nano", api_key_env="AGENTLAB_TEST_LITELLM_KEY"
+    )
+
+    assert dummy_key.encode() not in pickle.dumps(args)
+    assert dummy_key not in str(_flatten_dict(asdict(args)))
+
+    model = args.make_model()
+    assert model.client.keywords["api_key"] == dummy_key
+
+
+def test_api_key_cannot_leak_through_legacy_arguments(monkeypatch):
+    with pytest.raises(TypeError):
+        LiteLLMModelArgs(model_name="openai/gpt-4.1-nano", api_key="sk-dummy")
+    with pytest.raises(TypeError):
+        LiteLLMModelArgs("openai/gpt-4.1-nano", None, None, None, 0.1, False, False, None, "sk-x")
+
+    monkeypatch.delenv("AGENTLAB_TEST_LITELLM_KEY", raising=False)
+    args = LiteLLMModelArgs(
+        model_name="openai/gpt-4.1-nano", api_key_env="AGENTLAB_TEST_LITELLM_KEY"
+    )
+    with pytest.raises(ValueError):
+        args.make_model()
+
+    for bad_env_name in ("", "sk-dummy-raw-key"):
+        with pytest.raises(ValueError):
+            LiteLLMModelArgs(model_name="openai/gpt-4.1-nano", api_key_env=bad_env_name)
+
+    # args unpickled from an older study still carry `api_key` in their state
+    legacy_args = LiteLLMModelArgs(model_name="openai/gpt-4.1-nano", base_url="http://gw/v1")
+    legacy_args.__dict__["api_key"] = "sk-dummy"
+    with pytest.raises(ValueError):
+        legacy_args.make_model()
+    legacy_args.__dict__["api_key"] = None
+    legacy_args.make_model()
+
+
+def test_api_key_not_written_to_experiment_log(monkeypatch, tmp_path):
+    import logging
+    from types import SimpleNamespace
+
+    from agentlab.experiments.loop import ExpArgs
+
+    dummy_key = "sk-dummy-agentlab-log-regression-key"
+    monkeypatch.setenv("AGENTLAB_TEST_LITELLM_KEY", dummy_key)
+    model = LiteLLMModelArgs(
+        model_name="openai/gpt-4.1-nano", api_key_env="AGENTLAB_TEST_LITELLM_KEY"
+    ).make_model()
+
+    exp = SimpleNamespace(
+        exp_dir=tmp_path, logging_level=logging.DEBUG, logging_level_stdout=logging.WARNING
+    )
+    ExpArgs._set_logger(exp)
+    try:
+        model.client(
+            model="openai/gpt-4.1-nano",
+            messages=[{"role": "user", "content": "hi"}],
+            mock_response="hello",
+        )
+    finally:
+        ExpArgs._unset_logger(exp)
+        exp.logging_file_handler.close()
+
+    assert dummy_key not in (tmp_path / "experiment.log").read_text()
