@@ -306,7 +306,7 @@ clicking the refresh button.
     }
 </style>
 """)
-        with gr.Tabs() as tabs:
+        with gr.Tabs():
             code_args = dict(interactive=False, elem_classes=["code-container"], show_label=False)
             with gr.Tab("Screenshot") as tab_screenshot:
                 som_or_not = gr.Dropdown(
@@ -494,8 +494,24 @@ clicking the refresh button.
 
         som_or_not.change(fn=update_screenshot, inputs=som_or_not, outputs=screenshot)
 
-        # keep track of active tab
-        tabs.select(tab_select)
+        # keep track of active tab (gradio 6 only fires select on individual tabs)
+        for tab in [
+            tab_screenshot,
+            tab_screenshot_pair,
+            tab_screenshot_gallery,
+            tab_episode,
+            tab_html,
+            tab_pruned_html,
+            tab_axtree,
+            tab_chat,
+            tab_error,
+            tab_logs,
+            tab_stats,
+            tab_agent_info_html,
+            tab_agent_info_md,
+            tab_prompt_tests,
+        ]:
+            tab.select(tab_select)
 
         demo.load(fn=refresh_exp_dir_choices, inputs=exp_dir_choice, outputs=exp_dir_choice)
 
