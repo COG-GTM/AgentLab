@@ -398,8 +398,7 @@ class ExpArgs:
             if not self.exp_dir.exists():
                 break
 
-    # Note: agent errors are not distinguished from environment or system errors,
-    # e.g. the parsing error of an action is re-run like any other error.
+    # Note: recorded errors are not classified as agent, environment or system errors.
     def run(self):
         """Run the experiment and save the results"""
         # start writing logs to run logfile
