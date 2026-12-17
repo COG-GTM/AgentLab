@@ -249,8 +249,8 @@ def get_reproducibility_info(
 
 def assert_compatible(info: dict, old_info: dict, raise_if_incompatible=True):
     """Make sure that the two info dicts are compatible."""
-    # Note: with multiple agents, a re-run on error may only have a subset of
-    # agents. Hence old_info.agent_name != info.agent_name
+    # Note: agent names come from the study config, so a relaunch of only a subset
+    # of agents still compares the full list (old_info.agent_name vs info.agent_name).
     for key in info.keys():
         if key in ("date", "avg_reward", "std_err", "n_completed", "n_err"):
             continue
