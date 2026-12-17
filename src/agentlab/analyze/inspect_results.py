@@ -15,7 +15,7 @@ from tqdm import tqdm
 
 from agentlab.experiments.loop import ExpResult, get_exp_result, yield_all_exp_results
 
-# set_task_category_as_index relies on dynamic imports; we don't want to always import workarena
+# WorkArena task categories are not imported here, to avoid always importing workarena:
 # from browsergym.workarena import TASK_CATEGORY_MAP
 
 warnings.filterwarnings("ignore", category=pd.errors.PerformanceWarning)
