@@ -121,8 +121,8 @@ class GenericAgent(Agent):
             additional_prompts=system_prompt,
         )
         try:
-            # TODO, we would need to further shrink the prompt if the retry
-            # cause it to be too long
+            # Note: the prompt is not shrunk further if the retries
+            # make it too long
 
             chat_messages = Discussion([system_prompt, human_prompt])
             ans_dict = retry(
@@ -132,7 +132,7 @@ class GenericAgent(Agent):
                 parser=main_prompt._parse_answer,
             )
             ans_dict["busted_retry"] = 0
-            # inferring the number of retries, TODO: make this less hacky
+            # inferring the number of retries from the message count
             ans_dict["n_retry"] = (len(chat_messages) - 3) / 2
         except ParseError as e:
             ans_dict = dict(

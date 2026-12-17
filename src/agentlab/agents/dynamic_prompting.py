@@ -827,7 +827,7 @@ class History(Shrinkable):
 
     def shrink(self):
         """Shrink individual steps"""
-        # TODO set the shrink speed of older steps to be higher
+        # Older steps currently shrink at the same speed as recent ones.
         super().shrink()
         for step in self.history_steps:
             step.shrink()

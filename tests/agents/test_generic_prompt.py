@@ -66,8 +66,8 @@ ALL_TRUE_FLAGS = GenericPromptFlags(
         use_think_history=True,
         use_diff=True,
         html_type="pruned_html",
-        use_screenshot=False,  # TODO test this
-        use_som=False,  # TODO test this
+        use_screenshot=False,  # not covered
+        use_som=False,  # not covered
         extract_visible_tag=True,
         extract_clickable_tag=True,
         extract_coords=False,
@@ -88,7 +88,7 @@ ALL_TRUE_FLAGS = GenericPromptFlags(
     use_concrete_example=True,
     use_abstract_example=True,
     use_hints=True,
-    enable_chat=False,  # TODO test this
+    enable_chat=False,  # not covered
     max_prompt_tokens=None,
     be_cautious=True,
     extra_instructions=None,
@@ -194,7 +194,7 @@ def test_shrinking_observation():
 def test_main_prompt_elements_gone_one_at_a_time(flag_name: str, expected_prompts):
 
     if flag_name in ["use_thinking", "obs.use_action_history"]:
-        return  # TODO design new tests for those two flags
+        return  # these two flags are not covered by this test
 
     # Disable the flag
     flags = deepcopy(ALL_TRUE_FLAGS)

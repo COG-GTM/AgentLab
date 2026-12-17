@@ -100,7 +100,6 @@ def retry(
     tries = 0
     while tries < n_retry:
         answer = chat(messages)
-        # TODO: could we change this to not use inplace modifications ?
         messages.append(answer)
         try:
             return parser(answer["content"])
@@ -477,11 +476,10 @@ def retry_multiple(
     tries = 0
     while tries < n_retry:
         answer_list = chat(messages, n_samples=num_samples)
-        # TODO: could we change this to not use inplace modifications ?
         if not isinstance(answer_list, list):
             answer_list = [answer_list]
 
-        # TODO taking the 1st hides the other generated answers in AgentXRay
+        # only the first answer is kept in the history shown in AgentXRay
         messages.append(answer_list[0])
         parsed_answers = []
         errors = []

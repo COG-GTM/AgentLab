@@ -13,7 +13,6 @@ from agentlab.experiments.loop import ExpArgs, yield_all_exp_results
 logger = logging.getLogger(__name__)  # Get logger based on module name
 
 
-# TODO move this to a more appropriate place
 RESULTS_DIR = os.environ.get("AGENTLAB_EXP_ROOT", None)
 if RESULTS_DIR is None:
     RESULTS_DIR = os.environ.get("UI_COPILOT_RESULTS_DIR", None)

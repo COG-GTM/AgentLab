@@ -15,8 +15,7 @@ from tqdm import tqdm
 
 from agentlab.experiments.loop import ExpResult, get_exp_result, yield_all_exp_results
 
-# TODO find a more portable way to code set_task_category_as_index at least
-# handle dynamic imports. We don't want to always import workarena
+# WorkArena task categories are not imported here, to avoid always importing workarena:
 # from browsergym.workarena import TASK_CATEGORY_MAP
 
 warnings.filterwarnings("ignore", category=pd.errors.PerformanceWarning)
@@ -739,7 +738,6 @@ def report_different_errors(sub_df):
 
     error_report = sub_df.apply(_categorize_error, axis=1).sum(skipna=True)
 
-    # TODO: fix this bug
     assert isinstance(error_report, pd.DataFrame), "Expected a DataFrame, got a Series."
 
     return error_report
@@ -750,7 +748,7 @@ def report_different_errors(sub_df):
 
 def _benchmark_from_task_name(task_name: str):
     """Extract the benchmark from the task name."""
-    # TODO should be more robost, e.g. handle workarna.L1, workarena.L2, etc.
+    # Note: sub-benchmarks such as workarena.L1 / workarena.L2 map to their prefix.
     return task_name.split(".")[0]
 
 

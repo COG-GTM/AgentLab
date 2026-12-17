@@ -82,7 +82,6 @@ class EnvArgs(DataClassJsonMixin):
             extra_kwargs["task_kwargs"] = extra_kwargs.get("task_kwargs", {}) | exp_task_kwargs
 
         # assistantbench hack, write the task output (agent prediction) to a file in the experiment's directory
-        # TODO: find a better way to deal with this
         if self.task_name.startswith("assistantbench.test"):
             extra_kwargs["task_kwargs"] = extra_kwargs.get("task_kwargs", {}) | {
                 "output_file": exp_dir / "assistantbench-prediction.json"
@@ -399,8 +398,7 @@ class ExpArgs:
             if not self.exp_dir.exists():
                 break
 
-    # TODO distinguish between agent error and environment or system error. e.g.
-    # the parsing error of an action should not be re-run.
+    # Note: recorded errors are not classified as agent, environment or system errors.
     def run(self):
         """Run the experiment and save the results"""
         # start writing logs to run logfile
