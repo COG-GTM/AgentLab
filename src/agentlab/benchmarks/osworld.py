@@ -634,7 +634,7 @@ class OsworldGym(AbstractEnv):
         converted_obs = {}
 
         self._add_screenshot(converted_obs, obs)
-        # self._add_som_screenshot(converted_obs, obs)  #TODO: test this
+        # self._add_som_screenshot(converted_obs, obs)  # untested
         converted_obs["axtree_txt"] = linearize_accessibility_tree(
             accessibility_tree=obs["accessibility_tree"], platform="ubuntu"
         )
@@ -756,11 +756,10 @@ class OsworldGym(AbstractEnv):
 
 @dataclass
 class OSWorldActionSet(AbstractActionSet, DataClassJsonMixin):
-    # TODO: Define and use agentlab AbstractActionSet
-    # AbstractActionSet should define some standard format to represent actions.(list of dict with keys that are MCP compatible)
+    # Note: an agentlab AbstractActionSet could define some standard format to represent actions.(list of dict with keys that are MCP compatible)
     # Should we have 'abstract function' here for action conversion for backend LLM with fixed action set like UI-Tars or Semi-fixed action set LLMs like OpenAI CUA?
-    # TODO: We need to support both 'action space as tools' and 'action space as prompt' for agentlab agents
-    # and have conversion functions to convert them to format acceptable by environment.
+    # Agents could use both 'action space as tools' and 'action space as prompt',
+    # with conversion functions to convert them to format acceptable by environment.
     action_space: Literal["computer_13", "pyautogui"] = "computer_13"
     multiaction: bool = False
 
@@ -790,7 +789,6 @@ class OSWorldActionSet(AbstractActionSet, DataClassJsonMixin):
         Raises:
             ValueError: If an unsupported action space is specified.
         """
-        # TODO: Rename bgym AbstractActionSet 'to_tool_descriptor' method as 'to_tool_description' for consistency.
         if self.action_space == "computer_13":
             tools = COMPUTER_13_ACTIONS_OAI_CHATCOMPLETION_TOOLS
 

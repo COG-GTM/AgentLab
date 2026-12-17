@@ -149,8 +149,6 @@ class AbstractStudy(ABC):
 
     def save(self, exp_root=RESULTS_DIR):
         """Pickle the study to the directory"""
-        # TODO perhaps remove exp_args_list before pickling and when loading bring them from the individual directories
-
         self.make_dir(exp_root=exp_root)
         with gzip.open(self.dir / "study.pkl.gz", "wb") as f:
             pickle.dump(self, f)

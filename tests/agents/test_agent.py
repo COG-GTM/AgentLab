@@ -145,7 +145,7 @@ def test_generic_agent_parse_retry():
     )
 
     with tempfile.TemporaryDirectory() as tmp_dir:
-        # TODO why these tests don't work with ray backend?
+        # these tests use the joblib backend; they do not pass with ray
         launch_exp.run_experiments(
             1, [exp_args], Path(tmp_dir) / "generic_agent_test", parallel_backend="joblib"
         )

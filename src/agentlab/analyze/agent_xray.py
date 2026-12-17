@@ -811,7 +811,7 @@ def update_agent_info_md():
         agent_info = info.exp_result.steps_info[info.step].agent_info
         page = agent_info.get("markdown_page", None)
         if page is None:
-            page = agent_info.get("markup_page", None)  # TODO: remove in a while
+            page = agent_info.get("markup_page", None)  # legacy attribute name
         if page is None:
             page = """Fill up markdown_page attribute in AgentInfo to display here."""
         return page
@@ -857,7 +857,7 @@ def submit_action(input_text):
     chat_messages = deepcopy(agent_info.get("chat_messages", ["No Chat Messages"])[:2])
     if BaseMessage is not None and isinstance(
         chat_messages[1], BaseMessage
-    ):  # TODO remove once langchain is deprecated
+    ):  # legacy langchain messages
         assert HumanMessage is not None and isinstance(
             chat_messages[1], HumanMessage
         ), "Second message should be user"
@@ -1025,7 +1025,6 @@ def get_seeds_df(result_df: pd.DataFrame, task_name: str):
 
 
 def on_select_agent(evt: gr.SelectData, df: pd.DataFrame):
-    # TODO try to find a clever way to solve the sort bug here
     return info.get_agent_id(df.iloc[evt.index[0]])
 
 

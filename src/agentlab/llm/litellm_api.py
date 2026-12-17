@@ -193,8 +193,7 @@ class LiteLLMModel(BaseModelWithPricing):
     ) -> str | None:
         """Extracts environment actions from the text response."""
         # Use when action space is not given as tools.
-        # TODO: Add support to pass action space as prompt in LiteLLM.
-        # Check: https://docs.litellm.ai/docs/completion/function_call#function-calling-for-models-wout-function-calling-support
+        # Passing the action space as prompt is not supported in LiteLLM yet, see: https://docs.litellm.ai/docs/completion/function_call#function-calling-for-models-wout-function-calling-support
         pass
 
     @staticmethod

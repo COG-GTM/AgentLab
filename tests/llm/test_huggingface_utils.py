@@ -4,8 +4,6 @@ from agentlab.llm.chat_api import HuggingFaceURLChatModel, make_system_message, 
 from agentlab.llm.llm_utils import download_and_save_model
 from agentlab.llm.prompt_templates import STARCHAT_PROMPT_TEMPLATE
 
-# TODO(optimass): figure out a good model for all tests
-
 
 @pytest.mark.skip(reason="Requires a local model checkpoint")
 def test_CustomLLMChatbot_locally():

@@ -10,9 +10,6 @@ from agentlab.llm.chat_api import (
     make_user_message,
 )
 
-# TODO(optimass): figure out a good model for all tests
-
-
 if "AGENTLAB_LOCAL_TEST" in os.environ:
     skip_tests = os.environ["AGENTLAB_LOCAL_TEST"] != "1"
 else:

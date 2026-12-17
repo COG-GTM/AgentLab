@@ -36,7 +36,7 @@ def image_data_to_uri(
         image = PIL.Image.fromarray(image_data)
     else:
         image = PIL.Image.open(io.BytesIO(image_data))
-    # TODO: is this necessary?
+    # drop the alpha channel so the image can be saved as JPEG
     if image.mode in ("RGBA", "LA"):
         image = image.convert("RGB")
     # convert image to desired output format
