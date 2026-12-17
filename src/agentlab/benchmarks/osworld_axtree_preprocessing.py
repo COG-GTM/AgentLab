@@ -112,12 +112,15 @@ def judge_node(node: ET, platform="ubuntu", check_image=False) -> bool:
         )
     )
 
-    coordinates: Tuple[int, int] = ast.literal_eval(
-        node.get("{{{:}}}screencoord".format(_component_ns), "(-1, -1)")
-    )
-    sizes: Tuple[int, int] = ast.literal_eval(
-        node.get("{{{:}}}size".format(_component_ns), "(-1, -1)")
-    )
+    try:
+        coordinates: Tuple[int, int] = ast.literal_eval(
+            node.get("{{{:}}}screencoord".format(_component_ns), "(-1, -1)")
+        )
+        sizes: Tuple[int, int] = ast.literal_eval(
+            node.get("{{{:}}}size".format(_component_ns), "(-1, -1)")
+        )
+    except (ValueError, SyntaxError):
+        return False
     keeps = keeps and coordinates[0] >= 0 and coordinates[1] >= 0 and sizes[0] > 0 and sizes[1] > 0
     return keeps
 
