@@ -17,7 +17,7 @@ authors = [
     {name = "Aman Jaiswal", email = "aman.jaiswal@servicenow.com"},
 ]
 readme = "README.md"
-requires-python = ">3.10"
+requires-python = ">=3.11"
 license = {text = "Apache-2.0"}
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
@@ -109,3 +109,11 @@ hint = [
 [project.scripts]
 agentlab-assistant = "agentlab.ui_assistant:main"
 agentlab-xray = "agentlab.analyze.agent_xray:main"
+
+[tool.uv]
+override-dependencies = [
+    # Override gradio<6.32's pillow<13.0 upper bound to remediate GHSA-22hg-r758-rrw9
+    # (gradio>=6.32 requires huggingface-hub>=1.16.0, which conflicts with
+    # browsergym -> libvisualwebarena -> text-generation's huggingface-hub<1.0).
+    "pillow>=13.0.0",
+]
