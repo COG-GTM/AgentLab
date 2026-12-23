@@ -49,7 +49,10 @@ class HFBaseChatModel(AbstractChatModel):
             self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         else:
             self.tokenizer = AutoTokenizer.from_pretrained(base_model_name)
-        if isinstance(self.tokenizer, GPT2TokenizerFast):
+        if (
+            isinstance(self.tokenizer, GPT2TokenizerFast)
+            or getattr(self.tokenizer, "chat_template", None) is None
+        ):
             logging.warning(
                 f"No chat template is defined for {base_model_name}. Resolving to the hard-coded templates."
             )
