@@ -50,7 +50,7 @@ dependencies = [
     "gymnasium>=0.27",
     "torch>=2.13.0",
     "safetensors>=0.4.0",
-    "transformers>=4.38.2",
+    "transformers>=5.3.0,<5.25.0",
     "anthropic>=0.62.0",
     "litellm>=1.95.0",
     "python-dotenv>=1.1.1",
@@ -109,3 +109,10 @@ hint = [
 [project.scripts]
 agentlab-assistant = "agentlab.ui_assistant:main"
 agentlab-xray = "agentlab.analyze.agent_xray:main"
+
+[tool.uv]
+# browsergym -> libwebarena/libvisualwebarena -> text-generation==0.7.0 pins huggingface-hub<1.0,
+# which conflicts with transformers>=5.3.0 (required for GHSA-29pf-2h5f-8g72 / CVE-2026-4372).
+override-dependencies = [
+    "huggingface-hub>=1.31.0,<2.0",
+]
