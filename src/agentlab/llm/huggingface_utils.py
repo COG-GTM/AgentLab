@@ -3,7 +3,7 @@ import time
 from typing import Any, List, Optional, Union
 
 from pydantic import Field
-from transformers import AutoTokenizer, GPT2TokenizerFast
+from transformers import AutoTokenizer, GPT2TokenizerFast, TokenizersBackend
 
 from agentlab.llm.base_api import AbstractChatModel
 from agentlab.llm.llm_utils import AIMessage, Discussion
@@ -49,9 +49,9 @@ class HFBaseChatModel(AbstractChatModel):
             self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         else:
             self.tokenizer = AutoTokenizer.from_pretrained(base_model_name)
-        if (
-            isinstance(self.tokenizer, GPT2TokenizerFast)
-            or getattr(self.tokenizer, "chat_template", None) is None
+        if isinstance(self.tokenizer, GPT2TokenizerFast) or (
+            isinstance(self.tokenizer, TokenizersBackend)
+            and getattr(self.tokenizer, "chat_template", None) is None
         ):
             logging.warning(
                 f"No chat template is defined for {base_model_name}. Resolving to the hard-coded templates."
